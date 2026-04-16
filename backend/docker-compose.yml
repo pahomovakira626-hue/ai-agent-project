@@ -1,0 +1,48 @@
+﻿version: '3.8'
+
+services:
+  db:
+    image: postgres:15
+    container_name: ai_agent_db
+    environment:
+      POSTGRES_USER: ${DB_USER:-user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-password}
+      POSTGRES_DB: ${DB_NAME:-ai_agent_db}
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - ai_agent_network
+
+  backend:
+    build: .
+    container_name: ai_agent_backend
+    environment:
+      DATABASE_URL: postgresql://${DB_USER:-user}:${DB_PASSWORD:-password}@db:5432/${DB_NAME:-ai_agent_db}
+    ports:
+      - "8000:8000"
+    depends_on:
+      - db
+    volumes:
+      - ./app:/app/app
+    networks:
+      - ai_agent_network
+    command: uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
+
+  frontend:
+    build: ../frontend
+    container_name: ai_agent_frontend
+    ports:
+      - "3000:80"
+    depends_on:
+      - backend
+    networks:
+      - ai_agent_network
+
+networks:
+  ai_agent_network:
+    driver: bridge
+
+volumes:
+  postgres_data:

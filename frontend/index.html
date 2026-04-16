@@ -1,0 +1,640 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Agent - Центр помощи детям с РАС/ОВЗ</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .container {
+            background: white;
+            border-radius: 20px;
+            padding: 40px;
+            width: 450px;
+            max-width: 90%;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        h1 {
+            text-align: center;
+            color: #333;
+            font-size: 48px;
+            margin-bottom: 10px;
+        }
+        
+        h2 {
+            text-align: center;
+            color: #667eea;
+            font-size: 18px;
+            font-weight: normal;
+            margin-bottom: 30px;
+        }
+        
+        .status {
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 14px;
+        }
+        
+        .status.online {
+            background: #d4edda;
+            color: #155724;
+        }
+        
+        .status.offline {
+            background: #f8d7da;
+            color: #721c24;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: bold;
+        }
+        
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 15px;
+            box-sizing: border-box;
+        }
+        
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #5a67d8;
+        }
+        
+        .btn-secondary {
+            background: #6b7280;
+            margin-top: 10px;
+        }
+        
+        .btn-secondary:hover {
+            background: #4b5563;
+        }
+        
+        .dashboard {
+            text-align: center;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+            margin: 20px 0;
+        }
+        
+        .stat-card {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 28px;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .info-box {
+            background: #f3f4f6;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+        }
+        
+        .info-box ul {
+            margin-top: 10px;
+            padding-left: 20px;
+        }
+        
+        .info-box li {
+            margin: 5px 0;
+        }
+        
+        .btn-green {
+            background: #10b981;
+            margin-top: 0;
+        }
+        
+        .btn-green:hover {
+            background: #059669;
+        }
+        
+        .btn-red {
+            background: #ef4444;
+            margin-top: 10px;
+        }
+        
+        .btn-red:hover {
+            background: #dc2626;
+        }
+        
+        .api-link {
+            display: inline-block;
+            margin-top: 15px;
+            padding: 10px 20px;
+            background: #8b5cf6;
+            color: white;
+            text-decoration: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: bold;
+            transition: background 0.3s;
+            text-align: center;
+        }
+        
+        .api-link:hover {
+            background: #7c3aed;
+        }
+        
+        .test-data {
+            margin-top: 20px;
+            text-align: center;
+            font-size: 12px;
+            color: #999;
+            padding-top: 20px;
+            border-top: 1px solid #eee;
+        }
+        
+        .logo {
+            font-size: 48px;
+            text-align: center;
+            margin-bottom: 10px;
+        }
+        
+        .exercises-list {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+        
+        .exercise-item {
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .exercise-title {
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .exercise-category {
+            display: inline-block;
+            background: #e0e7ff;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+            margin-right: 8px;
+        }
+        
+        .exercise-difficulty {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+        
+        .difficulty-easy { background: #dcfce7; color: #166534; }
+        .difficulty-medium { background: #fef3c7; color: #92400e; }
+        .difficulty-hard { background: #fee2e2; color: #991b1b; }
+        
+        .back-btn {
+            background: #6b7280;
+            margin-bottom: 20px;
+        }
+        
+        .back-btn:hover {
+            background: #4b5563;
+        }
+        
+        .button-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        .switch-mode {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+        }
+        
+        .switch-mode a {
+            color: #667eea;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        
+        .switch-mode a:hover {
+            text-decoration: underline;
+        }
+        
+        .error-msg {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .success-msg {
+            background: #d4edda;
+            color: #155724;
+            padding: 10px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            font-size: 14px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        let isLoggedIn = false;
+        let currentPage = 'login';
+        let loginMode = 'login'; // 'login' or 'register'
+        let token = localStorage.getItem('token');
+        let backendStatus = 'checking';
+        
+        const app = document.getElementById('app');
+        
+        async function checkBackend() {
+            try {
+                const response = await fetch('http://localhost:8000/health');
+                if (response.ok) {
+                    backendStatus = 'online';
+                } else {
+                    backendStatus = 'offline';
+                }
+            } catch (error) {
+                backendStatus = 'offline';
+            }
+            render();
+        }
+        
+        async function login(username, password) {
+            const formData = new URLSearchParams();
+            formData.append('username', username);
+            formData.append('password', password);
+            
+            try {
+                const response = await fetch('http://localhost:8000/token', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                    body: formData
+                });
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    localStorage.setItem('token', data.access_token);
+                    token = data.access_token;
+                    isLoggedIn = true;
+                    currentPage = 'dashboard';
+                    render();
+                } else {
+                    showError('Неверный логин или пароль');
+                }
+            } catch (error) {
+                showError('Ошибка подключения к серверу');
+            }
+        }
+        
+        async function register(username, email, password, role) {
+            const userData = {
+                username: username,
+                email: email,
+                password: password,
+                role: role
+            };
+            
+            try {
+                const response = await fetch('http://localhost:8000/register', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(userData)
+                });
+                
+                if (response.ok) {
+                    showSuccess('Регистрация успешна! Теперь войдите.');
+                    loginMode = 'login';
+                    render();
+                } else {
+                    const error = await response.json();
+                    showError(error.detail || 'Ошибка регистрации');
+                }
+            } catch (error) {
+                showError('Ошибка подключения к серверу');
+            }
+        }
+        
+        function logout() {
+            localStorage.removeItem('token');
+            token = null;
+            isLoggedIn = false;
+            currentPage = 'login';
+            render();
+        }
+        
+        function showError(msg) {
+            const errorDiv = document.getElementById('errorMsg');
+            if (errorDiv) {
+                errorDiv.innerText = msg;
+                errorDiv.style.display = 'block';
+                setTimeout(() => {
+                    errorDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        function showSuccess(msg) {
+            const successDiv = document.getElementById('successMsg');
+            if (successDiv) {
+                successDiv.innerText = msg;
+                successDiv.style.display = 'block';
+                setTimeout(() => {
+                    successDiv.style.display = 'none';
+                }, 3000);
+            }
+        }
+        
+        function renderLogin() {
+            if (loginMode === 'login') {
+                return `
+                    <div class="logo">🎯</div>
+                    <h1>AI Agent</h1>
+                    <h2>Центр помощи детям с РАС/ОВЗ</h2>
+                    
+                    <div class="status ${backendStatus === 'online' ? 'online' : 'offline'}">
+                        ${backendStatus === 'online' ? '✅ Бэкенд работает' : '❌ Бэкенд не доступен'}
+                    </div>
+                    
+                    <div id="errorMsg" class="error-msg" style="display: none;"></div>
+                    <div id="successMsg" class="success-msg" style="display: none;"></div>
+                    
+                    <form id="loginForm">
+                        <label>👤 Имя пользователя</label>
+                        <input type="text" id="username" placeholder="Введите имя пользователя" required>
+                        
+                        <label>🔒 Пароль</label>
+                        <input type="password" id="password" placeholder="Введите пароль" required>
+                        
+                        <button type="submit">🔐 Войти</button>
+                    </form>
+                    
+                    <div class="switch-mode">
+                        Нет аккаунта? <a onclick="switchToRegister()">Зарегистрироваться</a>
+                    </div>
+                    
+                    <div class="test-data">
+                        <strong>Тестовые данные:</strong><br>
+                        Логин: teacher1 | Пароль: 123456
+                    </div>
+                `;
+            } else {
+                return `
+                    <div class="logo">📝</div>
+                    <h1>Регистрация</h1>
+                    <h2>Создайте новый аккаунт</h2>
+                    
+                    <div class="status ${backendStatus === 'online' ? 'online' : 'offline'}">
+                        ${backendStatus === 'online' ? '✅ Бэкенд работает' : '❌ Бэкенд не доступен'}
+                    </div>
+                    
+                    <div id="errorMsg" class="error-msg" style="display: none;"></div>
+                    <div id="successMsg" class="success-msg" style="display: none;"></div>
+                    
+                    <form id="registerForm">
+                        <label>👤 Имя пользователя</label>
+                        <input type="text" id="regUsername" placeholder="От 3 до 50 символов" required>
+                        
+                        <label>📧 Email</label>
+                        <input type="email" id="regEmail" placeholder="example@mail.com" required>
+                        
+                        <label>🔒 Пароль</label>
+                        <input type="password" id="regPassword" placeholder="Минимум 6 символов" required>
+                        
+                        <label>👔 Роль</label>
+                        <select id="regRole">
+                            <option value="pedagog">Педагог</option>
+                            <option value="metodist">Методист</option>
+                            <option value="admin">Администратор</option>
+                        </select>
+                        
+                        <button type="submit">📝 Зарегистрироваться</button>
+                    </form>
+                    
+                    <div class="switch-mode">
+                        Уже есть аккаунт? <a onclick="switchToLogin()">Войти</a>
+                    </div>
+                `;
+            }
+        }
+        
+        function renderDashboard() {
+            return `
+                <div class="dashboard">
+                    <div class="logo">📊</div>
+                    <h1>AI Agent</h1>
+                    <h2>Центр помощи детям с РАС/ОВЗ</h2>
+                    
+                    <div class="stats">
+                        <div class="stat-card">
+                            <div class="stat-number">25</div>
+                            <div>Детей</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-number">102</div>
+                            <div>Сессии</div>
+                        </div>
+                    </div>
+                    
+                    <div class="info-box">
+                        <strong>📊 Средние баллы по доменам:</strong>
+                        <ul>
+                            <li>🗣 Вербальные просьбы: 6.5</li>
+                            <li>👂 Слуховое восприятие: 5.2</li>
+                            <li>🤝 Социальные навыки: 2.7</li>
+                            <li>🖐 Моторная имитация: 2.7</li>
+                        </ul>
+                    </div>
+                    
+                    <div class="button-group">
+                        <button id="exercisesBtn" class="btn-green">🏋️ Каталог упражнений</button>
+                        <a href="http://localhost:8000/docs" target="_blank" class="api-link">📚 API Документация (Swagger)</a>
+                        <button id="logoutBtn" class="btn-red">🚪 Выйти</button>
+                    </div>
+                </div>
+            `;
+        }
+        
+        function renderExercises() {
+            const exercises = [
+                { id: 1, name: '🏃‍♂️ Дорожка препятствий', category: 'Моторика', difficulty: 'Средний', desc: 'Развивает координацию и крупную моторику' },
+                { id: 2, name: '🧩 Сортировка по цветам', category: 'Сенсорика', difficulty: 'Легкий', desc: 'Развивает внимание и сенсорное восприятие' },
+                { id: 3, name: '🫧 Мыльные пузыри', category: 'Дыхательные', difficulty: 'Легкий', desc: 'Тренирует дыхание и оральную моторику' },
+                { id: 4, name: '📖 PECS карточки', category: 'Коммуникация', difficulty: 'Средний', desc: 'Обучение выражению желаний через карточки' },
+                { id: 5, name: '🪞 Имитация движений', category: 'Подражание', difficulty: 'Легкий', desc: 'Повторение простых движений за педагогом' },
+                { id: 6, name: '🎵 Музыкальная пауза', category: 'Сенсорика', difficulty: 'Средний', desc: 'Реакция на остановку музыки' },
+                { id: 7, name: '🖐️ Пальчиковая гимнастика', category: 'Мелкая моторика', difficulty: 'Легкий', desc: 'Развитие мелкой моторики рук' },
+                { id: 8, name: '👀 Зрительный контакт', category: 'Социальные навыки', difficulty: 'Средний', desc: 'Установление и поддержание зрительного контакта' }
+            ];
+            
+            let exercisesHtml = '<div class="exercises-list">';
+            for (let ex of exercises) {
+                exercisesHtml += `
+                    <div class="exercise-item">
+                        <div class="exercise-title">${ex.name}</div>
+                        <div style="margin: 8px 0; font-size: 14px; color: #666;">${ex.desc}</div>
+                        <div>
+                            <span class="exercise-category">📂 ${ex.category}</span>
+                            <span class="exercise-difficulty difficulty-${ex.difficulty === 'Легкий' ? 'easy' : 'medium'}">⭐ ${ex.difficulty}</span>
+                        </div>
+                    </div>
+                `;
+            }
+            exercisesHtml += '</div>';
+            
+            return `
+                <div>
+                    <button id="backBtn" class="back-btn">← Назад</button>
+                    <h1 style="font-size: 28px;">🏋️ Каталог упражнений</h1>
+                    <p style="color: #666; margin-bottom: 20px;">Коррекционные и развивающие активности для детей с РАС/ОВЗ</p>
+                    ${exercisesHtml}
+                </div>
+            `;
+        }
+        
+        function attachEventHandlers() {
+            if (currentPage === 'login') {
+                if (loginMode === 'login') {
+                    const form = document.getElementById('loginForm');
+                    if (form) {
+                        form.addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            const username = document.getElementById('username').value;
+                            const password = document.getElementById('password').value;
+                            login(username, password);
+                        });
+                    }
+                } else {
+                    const form = document.getElementById('registerForm');
+                    if (form) {
+                        form.addEventListener('submit', (e) => {
+                            e.preventDefault();
+                            const username = document.getElementById('regUsername').value;
+                            const email = document.getElementById('regEmail').value;
+                            const password = document.getElementById('regPassword').value;
+                            const role = document.getElementById('regRole').value;
+                            register(username, email, password, role);
+                        });
+                    }
+                }
+            }
+            
+            if (currentPage === 'dashboard') {
+                const exercisesBtn = document.getElementById('exercisesBtn');
+                const logoutBtn = document.getElementById('logoutBtn');
+                
+                if (exercisesBtn) {
+                    exercisesBtn.addEventListener('click', () => {
+                        currentPage = 'exercises';
+                        render();
+                    });
+                }
+                
+                if (logoutBtn) {
+                    logoutBtn.addEventListener('click', logout);
+                }
+            }
+            
+            if (currentPage === 'exercises') {
+                const backBtn = document.getElementById('backBtn');
+                if (backBtn) {
+                    backBtn.addEventListener('click', () => {
+                        currentPage = 'dashboard';
+                        render();
+                    });
+                }
+            }
+        }
+        
+        function render() {
+            let html = '<div class="container">';
+            
+            if (currentPage === 'login') {
+                html += renderLogin();
+            } else if (currentPage === 'dashboard') {
+                html += renderDashboard();
+            } else if (currentPage === 'exercises') {
+                html += renderExercises();
+            }
+            
+            html += '</div>';
+            app.innerHTML = html;
+            attachEventHandlers();
+        }
+        
+        function switchToRegister() {
+            loginMode = 'register';
+            render();
+        }
+        
+        function switchToLogin() {
+            loginMode = 'login';
+            render();
+        }
+        
+        window.switchToRegister = switchToRegister;
+        window.switchToLogin = switchToLogin;
+        
+        if (token) {
+            isLoggedIn = true;
+            currentPage = 'dashboard';
+        }
+        
+        checkBackend();
+        render();
+    </script>
+</body>
+</html>
